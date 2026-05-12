@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réveil pédagogique J3 — Révision J2 | TMK Performances</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#eef7f2;padding:1.5rem;min-height:100vh;color:#2c2c2a;line-height:1.55}
+.page{max-width:880px;margin:0 auto}
+
+/* HEADER */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px}
+.tag-rcad{background:white;border:0.5px solid #c8dfd2;border-radius:20px;padding:4px 14px;font-size:11.5px;color:#5a7a6a;letter-spacing:.05em;user-select:none}
+
+/* INTRO */
+.intro{background:white;border-radius:14px;border:0.5px solid #c8dfd2;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.intro-title{font-size:18px;font-weight:700;color:#1a1a18;margin-bottom:8px;font-family:Georgia,serif}
+.intro-sub{font-size:13px;color:#5a6661;line-height:1.6;margin-bottom:10px}
+.intro-help{background:#f4faf7;border-left:3px solid #2c7a50;border-radius:0 6px 6px 0;padding:9px 12px;font-size:12.5px;color:#2c4a3a;line-height:1.55}
+.intro-help strong{color:#1a1a18}
+
+/* PROGRESSION */
+.progress-bar-wrap{background:white;border:0.5px solid #c8dfd2;border-radius:12px;padding:11px 18px;margin-bottom:1.25rem;display:flex;align-items:center;gap:14px}
+.progress-text{font-size:12px;color:#5a7a6a;font-weight:500;white-space:nowrap}
+.progress-track{flex:1;height:6px;background:#f0f0f0;border-radius:6px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#4a9a72,#2c7a50);transition:width .3s;width:0%}
+
+/* QUESTION CARD */
+.q-card{background:white;border-radius:14px;border:0.5px solid #c8dfd2;padding:0;margin-bottom:1rem;overflow:hidden}
+.q-card.locked{pointer-events:none}
+.q-card.locked .q-body{opacity:.95}
+.q-head{background:#f0faf5;padding:11px 18px;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid #c8dfd2}
+.q-num{background:#2c7a50;color:white;border-radius:50%;width:28px;height:28px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:Georgia,serif}
+.q-title{font-size:13.5px;font-weight:600;color:#1a1a18}
+.q-format{margin-left:auto;font-size:10.5px;color:#7a3b8c;background:#f4ecf6;padding:3px 9px;border-radius:10px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+
+.q-body{padding:14px 18px}
+.q-question{font-size:13px;font-weight:600;color:#2c7a50;margin-bottom:12px;line-height:1.55}
+
+/* VRAI / FAUX (Q1) */
+.vf-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.vf-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #e8e8e8;border-radius:8px;background:#fafafa}
+.vf-text{flex:1;font-size:12.5px;color:#3a3a38;line-height:1.5;font-style:italic}
+.vf-buttons{display:flex;gap:5px;flex-shrink:0}
+.vf-btn{padding:5px 12px;border:1.5px solid #d8d8d8;border-radius:14px;background:white;color:#5a5a5a;font-size:11.5px;cursor:pointer;font-family:inherit;font-weight:600;transition:.15s;white-space:nowrap}
+.vf-btn:hover:not(:disabled){border-color:#2c7a50}
+.vf-btn.selected.vrai{background:#2c7a50;color:white;border-color:#2c7a50}
+.vf-btn.selected.faux{background:#8b1a1a;color:white;border-color:#8b1a1a}
+.vf-btn:disabled{cursor:not-allowed}
+.vf-btn.correct{background:#2c7a50 !important;color:white !important;border-color:#2c7a50 !important;opacity:1 !important}
+.vf-btn.wrong{background:#8b1a1a !important;color:white !important;border-color:#8b1a1a !important;opacity:1 !important}
+.vf-feedback{display:none;margin-top:6px;font-size:11.5px;line-height:1.5;color:#666;font-style:italic;padding-left:6px;border-left:3px solid #c8dfd2}
+.vf-feedback.show{display:block}
+.vf-feedback.ok{color:#2c7a50;border-left-color:#2c7a50}
+.vf-feedback.ko{color:#8b1a1a;border-left-color:#8b1a1a}
+
+/* DRAG & DROP CABP (Q2) */
+.cabp-intro{font-size:12px;color:#666;font-style:italic;margin-bottom:11px}
+.cabp-workspace{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;margin-bottom:10px}
+@media (max-width:700px){.cabp-workspace{grid-template-columns:1fr}}
+.cabp-pool{background:#fbf8fd;border:0.5px solid #d8c8e8;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.cabp-pool-title{font-size:11px;font-weight:600;color:#7a3b8c;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.cabp-card{background:white;border:1px solid #d8c8e8;border-radius:6px;padding:7px 10px;font-size:11.5px;color:#3a2a3a;cursor:move;user-select:none;transition:.15s;line-height:1.45}
+.cabp-card:hover{background:#f5edf5;border-color:#7a3b8c}
+.cabp-card.dragging{opacity:.4}
+.cabp-targets{display:flex;flex-direction:column;gap:6px}
+.cabp-target{border:1px solid #c8dfd2;border-radius:8px;padding:8px 10px;background:white;display:flex;align-items:center;gap:8px;transition:.15s;min-height:44px}
+.cabp-target.drag-hover{background:#e8f4ee;border-color:#2c7a50;border-style:dashed}
+.cabp-letter{background:#2c7a50;color:white;width:26px;height:26px;border-radius:50%;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:Georgia,serif}
+.cabp-target-content{flex:1;display:flex;flex-direction:column;gap:2px}
+.cabp-target-name{font-size:11px;font-weight:700;color:#1a1a18;text-transform:uppercase;letter-spacing:.04em}
+.cabp-target-drop{font-size:11.5px;color:#aaa;font-style:italic;min-height:18px}
+.cabp-target-drop.has-card{color:#1a4a2c;font-style:normal;font-weight:500;cursor:pointer}
+.cabp-target-drop.correct{color:#2c7a50;font-weight:600}
+.cabp-target-drop.wrong{color:#8b1a1a;text-decoration:line-through}
+
+/* QCM (Q3) */
+.qcm-options{display:flex;flex-direction:column;gap:6px}
+.qcm-option{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border:1px solid #d8e0d8;border-radius:8px;background:white;cursor:pointer;transition:.15s;font-size:12.5px;line-height:1.5;color:#3a3a38}
+.qcm-option:hover:not(.disabled){border-color:#4a9a72;background:#f8fbf9}
+.qcm-option.selected{border-color:#2c7a50;background:#e8f4ee}
+.qcm-radio{width:16px;height:16px;border:1.5px solid #c8dfd2;border-radius:50%;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.qcm-option.selected .qcm-radio{background:#2c7a50;border-color:#2c7a50}
+.qcm-option.selected .qcm-radio::after{content:"";width:6px;height:6px;background:white;border-radius:50%}
+.qcm-option.correct{border-color:#2c7a50;background:#e8f4ee}
+.qcm-option.correct .qcm-radio{background:#2c7a50;border-color:#2c7a50}
+.qcm-option.correct .qcm-radio::after{content:"";width:6px;height:6px;background:white;border-radius:50%}
+.qcm-option.wrong{border-color:#8b1a1a;background:#fde8e8}
+.qcm-option.wrong .qcm-radio{background:#8b1a1a;border-color:#8b1a1a}
+.qcm-option.wrong .qcm-radio::after{content:"✗";color:white;font-size:9px;font-weight:bold}
+
+/* MINI-CAS (Q4) */
+.cas-context{background:#fafafa;border-left:3px solid #7a3b8c;border-radius:0 6px 6px 0;padding:10px 13px;font-size:12.5px;color:#3a3a38;line-height:1.55;margin-bottom:12px;font-style:italic}
+.cas-context strong{color:#1a1a18;font-style:normal}
+.cas-dialog{background:#f8f6fa;border:0.5px solid #e0d4e8;border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:12px;line-height:1.55}
+.cas-dialog .conseiller{color:#2c7a50;font-weight:600}
+.cas-dialog .client{color:#7a3b8c;font-weight:600}
+.cas-choices{display:flex;gap:8px;flex-wrap:wrap}
+.cas-choice{padding:9px 18px;border:1.5px solid #d8c8e8;border-radius:8px;font-size:12.5px;font-weight:500;color:#5a1870;background:white;cursor:pointer;transition:.15s;font-family:inherit}
+.cas-choice:hover:not(.disabled){background:#f4ecf6;border-color:#7a3b8c}
+.cas-choice.selected{background:#7a3b8c;color:white;border-color:#7a3b8c}
+.cas-choice.correct{background:#2c7a50;color:white;border-color:#2c7a50}
+.cas-choice.wrong{background:#8b1a1a;color:white;border-color:#8b1a1a}
+
+/* ACTIONS */
+.q-actions{margin-top:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.q-result{font-size:12.5px;font-weight:500;display:none}
+.q-result.show{display:flex;align-items:center;gap:6px}
+.q-result.ok{color:#2c7a50}
+.q-result.ko{color:#8b1a1a}
+.q-explain{display:none;margin-top:10px;padding:9px 13px;background:#f4faf7;border-left:3px solid #2c7a50;border-radius:0 6px 6px 0;font-size:11.5px;color:#2c4a3a;line-height:1.55}
+.q-explain.show{display:block}
+.q-explain strong{color:#1a4a2c}
+.btn-validate{background:#2c7a50;color:white;border:none;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-validate:hover:not(:disabled){background:#237040;transform:translateY(-1px)}
+.btn-validate:disabled{background:#bbb;cursor:not-allowed;transform:none}
+
+/* FINAL */
+.final{background:white;border-radius:14px;border:0.5px solid #c8dfd2;padding:0;margin-bottom:1.25rem;display:none;overflow:hidden}
+.final.show{display:block}
+.final-top{padding:22px;color:white;text-align:center;background:linear-gradient(135deg,#2c7a50,#4a9a72)}
+.final-top.medium{background:linear-gradient(135deg,#c68a2e,#e0a44a)}
+.final-top.low{background:linear-gradient(135deg,#7A3090,#a04ab0)}
+.final-icon{font-size:36px;margin-bottom:6px}
+.final-title{font-size:18px;font-weight:700;font-family:Georgia,serif;margin-bottom:8px}
+.final-num{font-size:42px;font-weight:700;font-family:Georgia,serif;line-height:1}
+.final-msg{font-size:13.5px;line-height:1.55;margin-top:12px;background:rgba(255,255,255,.15);border-radius:8px;padding:10px 14px}
+.final-actions{padding:14px 22px;text-align:center;background:#fafafa}
+.btn-restart{background:white;color:#2c7a50;border:1px solid #c8dfd2;border-radius:8px;padding:8px 18px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+.btn-restart:hover{background:#f4faf7;border-color:#2c7a50}
+
+.foot{font-size:11px;color:#888;text-align:center;font-style:italic;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="top">
+  <img src="data:image/png;base64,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" alt="TMK Performances" style="height:36px;width:auto">
+  <span class="tag-rcad">RCAD — Jour 3 · Réveil pédagogique</span>
+</div>
+
+<!-- INTRO -->
+<div class="intro">
+  <div class="intro-title">☀️ Réveil pédagogique — Reprenons les notions clés de la J2</div>
+  <div class="intro-sub">Avant de démarrer cette troisième journée, prenons 5 minutes pour <strong>réactiver les notions essentielles vues hier</strong> : personnalisation, méthode C.A.B.P., validation et satisfaction client.</div>
+  <div class="intro-help">
+    <strong>💡 Comment faire ?</strong> 4 mini-questions de formats variés vous attendent. Pas de stress : c'est un échauffement, l'idée est de remobiliser vos acquis.
+  </div>
+</div>
+
+<!-- PROGRESSION -->
+<div class="progress-bar-wrap">
+  <span class="progress-text"><span id="progNum">0</span> / 4 questions</span>
+  <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+</div>
+
+<!-- Q1 — PERSONNALISATION (Vrai/Faux) -->
+<div class="q-card" id="q-card-0">
+  <div class="q-head">
+    <div class="q-num">1</div>
+    <div class="q-title">Personnalisation</div>
+    <span class="q-format">Vrai / Faux</span>
+  </div>
+  <div class="q-body">
+    <div class="q-question">Pour chaque affirmation, indiquez si elle est <strong>vraie</strong> ou <strong>fausse</strong>.</div>
+    <div class="vf-list" id="vf-list"></div>
+    <div class="q-actions">
+      <span class="q-result" id="result-0"></span>
+      <button class="btn-validate" id="btn-0" onclick="validateQ1()" disabled>
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><polyline points="2 7 5.5 10.5 12 3.5" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Valider
+      </button>
+    </div>
+    <div class="q-explain" id="explain-0"></div>
+  </div>
+</div>
+
+<!-- Q2 — C.A.B.P. (Drag & drop) -->
+<div class="q-card" id="q-card-1">
+  <div class="q-head">
+    <div class="q-num">2</div>
+    <div class="q-title">Méthode C.A.B.P.</div>
+    <span class="q-format">Drag &amp; Drop</span>
+  </div>
+  <div class="q-body">
+    <div class="q-question">Glissez chaque phrase vers la bonne lettre de la méthode <strong>C.A.B.P.</strong> (Caractéristique / Avantage / Bénéfice / Preuve).</div>
+    <div class="cabp-intro">Contexte : vous parlez à un prospect d'un forfait Netflix Standard.</div>
+    <div class="cabp-workspace">
+      <div class="cabp-pool">
+        <div class="cabp-pool-title">🎴 Phrases à placer</div>
+        <div id="cabp-pool"></div>
+      </div>
+      <div class="cabp-targets" id="cabp-targets"></div>
+    </div>
+    <div class="q-actions">
+      <span class="q-result" id="result-1"></span>
+      <button class="btn-validate" id="btn-1" onclick="validateQ2()" disabled>
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><polyline points="2 7 5.5 10.5 12 3.5" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Valider
+      </button>
+    </div>
+    <div class="q-explain" id="explain-1"></div>
+  </div>
+</div>
+
+<!-- Q3 — VALIDATION (QCM) -->
+<div class="q-card" id="q-card-2">
+  <div class="q-head">
+    <div class="q-num">3</div>
+    <div class="q-title">Validation client</div>
+    <span class="q-format">QCM</span>
+  </div>
+  <div class="q-body">
+    <div class="q-question">Parmi ces 4 réponses d'un client, laquelle constitue une <strong>vraie validation</strong> ?</div>
+    <div class="qcm-options" id="qcm-options"></div>
+    <div class="q-actions">
+      <span class="q-result" id="result-2"></span>
+      <button class="btn-validate" id="btn-2" onclick="validateQ3()" disabled>
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><polyline points="2 7 5.5 10.5 12 3.5" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Valider
+      </button>
+    </div>
+    <div class="q-explain" id="explain-2"></div>
+  </div>
+</div>
+
+<!-- Q4 — SATISFACTION (Mini-cas) -->
+<div class="q-card" id="q-card-3">
+  <div class="q-head">
+    <div class="q-num">4</div>
+    <div class="q-title">Satisfaction client</div>
+    <span class="q-format">Mini-cas</span>
+  </div>
+  <div class="q-body">
+    <div class="cas-context"><strong>Situation :</strong> Vous terminez un appel avec Mme Dubois sur une souscription. Voici la fin de votre échange :</div>
+    <div class="cas-dialog">
+      <p><span class="conseiller">Conseiller :</span> Voilà, votre abonnement est activé. Vous n'avez pas d'autre question ?</p>
+      <p><span class="client">Mme Dubois :</span> Non non, c'est bon.</p>
+      <p><span class="conseiller">Conseiller :</span> Très bien, bonne journée Madame !</p>
+    </div>
+    <div class="q-question">Le conseiller a-t-il correctement <strong>vérifié la satisfaction</strong> de la cliente ?</div>
+    <div class="cas-choices" id="cas-choices"></div>
+    <div class="q-actions">
+      <span class="q-result" id="result-3"></span>
+      <button class="btn-validate" id="btn-3" onclick="validateQ4()" disabled>
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><polyline points="2 7 5.5 10.5 12 3.5" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Valider
+      </button>
+    </div>
+    <div class="q-explain" id="explain-3"></div>
+  </div>
+</div>
+
+<!-- BILAN FINAL -->
+<div class="final" id="final">
+  <div class="final-top" id="finalTop">
+    <div class="final-icon">☀️</div>
+    <div class="final-title">Bien réveillé !</div>
+    <div class="final-num"><span id="finalNum">0</span><span style="font-size:22px;opacity:.7"> / 4</span></div>
+    <div class="final-msg" id="finalMsg"></div>
+  </div>
+  <div class="final-actions">
+    <button class="btn-restart" onclick="resetExo()">🔄 Recommencer</button>
+  </div>
+</div>
+
+<div class="foot">TMK PERFORMANCES — Module RCAD — Jour 3 · Démarrage</div>
+
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   DONNÉES
+   ════════════════════════════════════════════════════════════ */
+
+/* Q1 — Vrai/Faux Personnalisation (3 affirmations) */
+const VF_DATA = [
+  { txt: "La personnalisation, c'est suivre un script à la lettre pour ne rien oublier.", correct: false, feedback: "Faux — c'est même tout l'inverse. Personnaliser, c'est adapter sa prise en charge au client réel : son ton, son rythme, son contexte." },
+  { txt: "Utiliser le nom du client et faire référence à son historique sont des leviers efficaces de personnalisation.", correct: true, feedback: "Vrai — humaniser l'échange par le nom et montrer qu'on connaît son dossier sont des marqueurs forts de personnalisation." },
+  { txt: "Personnaliser implique d'adapter le rythme de l'appel (rapide pour un client pressé, lent pour un senior peu à l'aise).", correct: true, feedback: "Vrai — le rythme verbal est un levier essentiel de personnalisation, souvent oublié au profit du seul contenu." }
+];
+
+/* Q2 — Drag & drop C.A.B.P. (4 phrases sur le forfait Standard) */
+const CABP_TARGETS = [
+  { id: "C", name: "Caractéristique", explain: "Ce que c'est, factuellement : un fait, une donnée technique." },
+  { id: "A", name: "Avantage", explain: "Ce que cette caractéristique apporte de manière générale (commun à tous)." },
+  { id: "B", name: "Bénéfice", explain: "Ce que cela apporte concrètement à CE client, dans SA situation." },
+  { id: "P", name: "Preuve", explain: "Un élément tangible qui démontre / appuie la promesse." }
+];
+const CABP_CARDS = [
+  { id: "p1", txt: "Le forfait Standard inclut 2 écrans simultanés en HD pour 11,99€/mois.", target: "C" },
+  { id: "p2", txt: "Cela vous permet de regarder Netflix sur 2 appareils en même temps, sans interruption.", target: "A" },
+  { id: "p3", txt: "Vous et votre fille pourrez ainsi regarder vos séries chacune dans votre chambre, sans vous gêner.", target: "B" },
+  { id: "p4", txt: "Le premier mois est gratuit, vous pouvez tester sans engagement et résilier à tout moment.", target: "P" }
+];
+
+/* Q3 — QCM Validation */
+const QCM_OPTIONS = [
+  { txt: "« Euh… ouais, allez-y. »", correct: false },
+  { txt: "« Mmm hmm. »", correct: false },
+  { txt: "« Oui, je suis d'accord, allez-y pour l'activation. »", correct: true },
+  { txt: "« Bon, on verra à l'usage. »", correct: false }
+];
+
+/* Q4 — Mini-cas Satisfaction */
+const CAS_CHOICES = [
+  { txt: "✓ Oui, satisfaction vérifiée", correct: false },
+  { txt: "✗ Non, satisfaction pas vraiment vérifiée", correct: true }
+];
+
+/* ════════════════════════════════════════════════════════════
+   STATE
+   ════════════════════════════════════════════════════════════ */
+const state = {
+  q1: {},       // { idx: 'vrai'/'faux' }
+  q2: {},       // { targetId: cardId }
+  q3: null,     // option index
+  q4: null,     // choice index
+  validated: {} // { 0: 0/1, 1: 0/1, ... }
+};
+
+/* ════════════════════════════════════════════════════════════
+   Q1 — VRAI / FAUX
+   ════════════════════════════════════════════════════════════ */
+function renderQ1() {
+  const list = document.getElementById("vf-list");
+  let html = "";
+  VF_DATA.forEach((vf, idx) => {
+    html += `
+      <div class="vf-row">
+        <div class="vf-text">« ${vf.txt} »</div>
+        <div class="vf-buttons">
+          <button class="vf-btn" data-idx="${idx}" data-val="vrai" onclick="selectVF(${idx},'vrai')">Vrai</button>
+          <button class="vf-btn" data-idx="${idx}" data-val="faux" onclick="selectVF(${idx},'faux')">Faux</button>
+        </div>
+      </div>
+      <div class="vf-feedback" id="vf-fb-${idx}"></div>
+    `;
+  });
+  list.innerHTML = html;
+}
+
+function selectVF(idx, val) {
+  if (state.validated[0] !== undefined) return;
+  state.q1[idx] = val;
+  document.querySelectorAll(`.vf-btn[data-idx="${idx}"]`).forEach(b => {
+    b.classList.remove("selected", "vrai", "faux");
+    if (b.dataset.val === val) {
+      b.classList.add("selected", val);
+    }
+  });
+  // Activer le bouton de validation si toutes les 3 affirmations sont répondues
+  const allAnswered = Object.keys(state.q1).length === VF_DATA.length;
+  document.getElementById("btn-0").disabled = !allAnswered;
+}
+
+function validateQ1() {
+  if (state.validated[0] !== undefined) return;
+  let correct = 0;
+  VF_DATA.forEach((vf, idx) => {
+    const userAns = state.q1[idx];
+    const expected = vf.correct ? "vrai" : "faux";
+    const isCorrect = userAns === expected;
+    if (isCorrect) correct++;
+    // Marquer les boutons
+    document.querySelectorAll(`.vf-btn[data-idx="${idx}"]`).forEach(b => {
+      b.disabled = true;
+      b.classList.remove("selected", "vrai", "faux");
+      if (b.dataset.val === expected) {
+        b.classList.add("correct");
+      } else if (b.dataset.val === userAns) {
+        b.classList.add("wrong");
+      }
+    });
+    // Afficher feedback
+    const fbEl = document.getElementById(`vf-fb-${idx}`);
+    fbEl.classList.add("show");
+    fbEl.classList.add(isCorrect ? "ok" : "ko");
+    fbEl.innerHTML = vf.feedback;
+  });
+  
+  const pts = correct === VF_DATA.length ? 1 : 0;
+  state.validated[0] = pts;
+  
+  const resultEl = document.getElementById("result-0");
+  resultEl.className = `q-result show ${pts === 1 ? "ok" : "ko"}`;
+  resultEl.innerHTML = pts === 1 ? `✓ Parfait — ${correct}/${VF_DATA.length} bonnes réponses` : `~ ${correct}/${VF_DATA.length} bonnes réponses`;
+  
+  document.getElementById("q-card-0").classList.add("locked");
+  document.getElementById("btn-0").innerHTML = "✓ Validé";
+  document.getElementById("btn-0").style.opacity = "0.5";
+  
+  updateProgress();
+}
+
+/* ════════════════════════════════════════════════════════════
+   Q2 — DRAG & DROP CABP
+   ════════════════════════════════════════════════════════════ */
+let shuffledCards = [];
+
+function shuffleArray(arr) {
+  const c = arr.slice();
+  for (let i = c.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [c[i], c[j]] = [c[j], c[i]];
+  }
+  return c;
+}
+
+function renderQ2() {
+  shuffledCards = shuffleArray(CABP_CARDS);
+  renderCabpPool();
+  renderCabpTargets();
+}
+
+function renderCabpPool() {
+  const pool = document.getElementById("cabp-pool");
+  let html = "";
+  shuffledCards.forEach(card => {
+    const placed = Object.values(state.q2).includes(card.id);
+    if (!placed) {
+      html += `<div class="cabp-card" draggable="true" data-id="${card.id}" ondragstart="onCabpDragStart(event)" ondragend="onCabpDragEnd(event)">${card.txt}</div>`;
+    }
+  });
+  if (!html) html = '<div style="font-size:11px;color:#888;font-style:italic;text-align:center;padding:10px">✓ Toutes les cartes sont placées</div>';
+  pool.innerHTML = html;
+}
+
+function renderCabpTargets() {
+  const grid = document.getElementById("cabp-targets");
+  let html = "";
+  CABP_TARGETS.forEach(t => {
+    const placedCardId = state.q2[t.id];
+    const placedCard = placedCardId ? CABP_CARDS.find(c => c.id === placedCardId) : null;
+    let dropContent = placedCard ? placedCard.txt : "Glissez ici…";
+    let dropCls = "cabp-target-drop" + (placedCard ? " has-card" : "");
+    if (state.validated[1] !== undefined && placedCard) {
+      dropCls += (placedCard.target === t.id) ? " correct" : " wrong";
+    }
+    html += `
+      <div class="cabp-target" data-target="${t.id}" ondragover="onCabpDragOver(event)" ondragleave="onCabpDragLeave(event)" ondrop="onCabpDrop(event)">
+        <div class="cabp-letter">${t.id}</div>
+        <div class="cabp-target-content">
+          <div class="cabp-target-name">${t.name}</div>
+          <div class="${dropCls}" onclick="removeCabp('${t.id}')">${dropContent}</div>
+        </div>
+      </div>
+    `;
+  });
+  grid.innerHTML = html;
+}
+
+let draggedId = null;
+function onCabpDragStart(e) {
+  if (state.validated[1] !== undefined) { e.preventDefault(); return; }
+  draggedId = e.target.dataset.id;
+  e.target.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", draggedId);
+}
+function onCabpDragEnd(e) {
+  e.target.classList.remove("dragging");
+  document.querySelectorAll(".cabp-target.drag-hover").forEach(el => el.classList.remove("drag-hover"));
+  draggedId = null;
+}
+function onCabpDragOver(e) {
+  if (state.validated[1] !== undefined) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  e.currentTarget.classList.add("drag-hover");
+}
+function onCabpDragLeave(e) {
+  e.currentTarget.classList.remove("drag-hover");
+}
+function onCabpDrop(e) {
+  if (state.validated[1] !== undefined) return;
+  e.preventDefault();
+  e.currentTarget.classList.remove("drag-hover");
+  const targetId = e.currentTarget.dataset.target;
+  const cardId = draggedId || e.dataTransfer.getData("text/plain");
+  if (!cardId) return;
+  // Libérer la carte si elle était ailleurs
+  Object.keys(state.q2).forEach(tid => {
+    if (state.q2[tid] === cardId) delete state.q2[tid];
+  });
+  // Si la cible avait déjà une carte, on la libère
+  if (state.q2[targetId]) delete state.q2[targetId];
+  state.q2[targetId] = cardId;
+  renderCabpPool();
+  renderCabpTargets();
+  // Activer la validation si les 4 cibles sont remplies
+  document.getElementById("btn-1").disabled = Object.keys(state.q2).length < 4;
+}
+
+function removeCabp(targetId) {
+  if (state.validated[1] !== undefined) return;
+  if (state.q2[targetId]) {
+    delete state.q2[targetId];
+    renderCabpPool();
+    renderCabpTargets();
+    document.getElementById("btn-1").disabled = Object.keys(state.q2).length < 4;
+  }
+}
+
+function validateQ2() {
+  if (state.validated[1] !== undefined) return;
+  let correct = 0;
+  CABP_TARGETS.forEach(t => {
+    const placedCardId = state.q2[t.id];
+    if (placedCardId) {
+      const placedCard = CABP_CARDS.find(c => c.id === placedCardId);
+      if (placedCard && placedCard.target === t.id) correct++;
+    }
+  });
+  
+  const pts = correct === 4 ? 1 : 0;
+  state.validated[1] = pts;
+  
+  renderCabpTargets();
+  
+  const resultEl = document.getElementById("result-1");
+  resultEl.className = `q-result show ${pts === 1 ? "ok" : "ko"}`;
+  resultEl.innerHTML = pts === 1 ? `✓ Excellent — ${correct}/4 associations correctes` : `~ ${correct}/4 associations correctes`;
+  
+  // Explication
+  const explainEl = document.getElementById("explain-1");
+  explainEl.classList.add("show");
+  let explainHtml = "<strong>Rappel C.A.B.P. :</strong><br>";
+  CABP_TARGETS.forEach(t => {
+    explainHtml += `<strong>${t.id}</strong> — ${t.name} : ${t.explain}<br>`;
+  });
+  explainEl.innerHTML = explainHtml;
+  
+  document.getElementById("q-card-1").classList.add("locked");
+  document.getElementById("btn-1").innerHTML = "✓ Validé";
+  document.getElementById("btn-1").style.opacity = "0.5";
+  
+  updateProgress();
+}
+
+/* ════════════════════════════════════════════════════════════
+   Q3 — QCM Validation
+   ════════════════════════════════════════════════════════════ */
+function renderQ3() {
+  const container = document.getElementById("qcm-options");
+  let html = "";
+  QCM_OPTIONS.forEach((opt, idx) => {
+    html += `
+      <label class="qcm-option" data-idx="${idx}" onclick="selectQ3(${idx})">
+        <span class="qcm-radio"></span>
+        <span>${opt.txt}</span>
+      </label>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+function selectQ3(idx) {
+  if (state.validated[2] !== undefined) return;
+  state.q3 = idx;
+  document.querySelectorAll(".qcm-option").forEach(o => o.classList.remove("selected"));
+  document.querySelector(`.qcm-option[data-idx="${idx}"]`).classList.add("selected");
+  document.getElementById("btn-2").disabled = false;
+}
+
+function validateQ3() {
+  if (state.validated[2] !== undefined) return;
+  const isCorrect = QCM_OPTIONS[state.q3].correct;
+  const pts = isCorrect ? 1 : 0;
+  state.validated[2] = pts;
+  
+  // Marquer les options
+  document.querySelectorAll(".qcm-option").forEach(o => {
+    const i = parseInt(o.dataset.idx, 10);
+    o.classList.remove("selected");
+    o.classList.add("disabled");
+    if (QCM_OPTIONS[i].correct) o.classList.add("correct");
+    else if (i === state.q3) o.classList.add("wrong");
+  });
+  
+  const resultEl = document.getElementById("result-2");
+  resultEl.className = `q-result show ${isCorrect ? "ok" : "ko"}`;
+  resultEl.innerHTML = isCorrect ? "✓ Bonne réponse !" : "✗ Pas la bonne réponse";
+  
+  const explainEl = document.getElementById("explain-2");
+  explainEl.classList.add("show");
+  explainEl.innerHTML = "<strong>💡 Pourquoi ?</strong> Une vraie validation est <strong>claire, explicite et engagée</strong>. <em>« Euh… ouais »</em> trahit l'hésitation, <em>« Mmm hmm »</em> est juste un acquiescement vocal, <em>« on verra à l'usage »</em> est une réserve. Seul un <strong>« Oui, je suis d'accord »</strong> formel constitue un accord engageant.";
+  
+  document.getElementById("q-card-2").classList.add("locked");
+  document.getElementById("btn-2").innerHTML = "✓ Validé";
+  document.getElementById("btn-2").style.opacity = "0.5";
+  
+  updateProgress();
+}
+
+/* ════════════════════════════════════════════════════════════
+   Q4 — Mini-cas Satisfaction
+   ════════════════════════════════════════════════════════════ */
+function renderQ4() {
+  const container = document.getElementById("cas-choices");
+  let html = "";
+  CAS_CHOICES.forEach((c, idx) => {
+    html += `<button class="cas-choice" data-idx="${idx}" onclick="selectQ4(${idx})">${c.txt}</button>`;
+  });
+  container.innerHTML = html;
+}
+
+function selectQ4(idx) {
+  if (state.validated[3] !== undefined) return;
+  state.q4 = idx;
+  document.querySelectorAll(".cas-choice").forEach(c => c.classList.remove("selected"));
+  document.querySelector(`.cas-choice[data-idx="${idx}"]`).classList.add("selected");
+  document.getElementById("btn-3").disabled = false;
+}
+
+function validateQ4() {
+  if (state.validated[3] !== undefined) return;
+  const isCorrect = CAS_CHOICES[state.q4].correct;
+  const pts = isCorrect ? 1 : 0;
+  state.validated[3] = pts;
+  
+  document.querySelectorAll(".cas-choice").forEach(c => {
+    const i = parseInt(c.dataset.idx, 10);
+    c.classList.remove("selected");
+    c.disabled = true;
+    if (CAS_CHOICES[i].correct) c.classList.add("correct");
+    else if (i === state.q4) c.classList.add("wrong");
+  });
+  
+  const resultEl = document.getElementById("result-3");
+  resultEl.className = `q-result show ${isCorrect ? "ok" : "ko"}`;
+  resultEl.innerHTML = isCorrect ? "✓ Bien vu !" : "✗ Pas tout à fait";
+  
+  const explainEl = document.getElementById("explain-3");
+  explainEl.classList.add("show");
+  explainEl.innerHTML = "<strong>💡 Pourquoi ?</strong> Le conseiller a posé une question <strong>fermée et orientée vers le « non »</strong> (« Vous n'avez pas d'autre question ? »). Cela ferme la conversation au lieu d'inviter la cliente à exprimer son ressenti. Une vraie vérification de satisfaction serait : <em>« Avez-vous le sentiment qu'on a bien répondu à votre demande aujourd'hui ? »</em> — question ouverte, qui invite au retour.";
+  
+  document.getElementById("q-card-3").classList.add("locked");
+  document.getElementById("btn-3").innerHTML = "✓ Validé";
+  document.getElementById("btn-3").style.opacity = "0.5";
+  
+  updateProgress();
+}
+
+/* ════════════════════════════════════════════════════════════
+   PROGRESSION & FINAL
+   ════════════════════════════════════════════════════════════ */
+function updateProgress() {
+  const done = Object.keys(state.validated).length;
+  document.getElementById("progNum").textContent = done;
+  document.getElementById("progFill").style.width = (done / 4 * 100) + "%";
+  if (done === 4) showFinal();
+}
+
+function showFinal() {
+  let total = 0;
+  Object.values(state.validated).forEach(v => total += v);
+  
+  const finalEl = document.getElementById("final");
+  finalEl.classList.add("show");
+  document.getElementById("finalNum").textContent = total;
+  
+  const top = document.getElementById("finalTop");
+  const msg = document.getElementById("finalMsg");
+  
+  if (total === 4) {
+    top.className = "final-top";
+    msg.innerHTML = "<strong>🎯 Sans faute !</strong> Les notions de la J2 sont bien ancrées. Vous êtes prêt(e) pour démarrer la J3 sur de bonnes bases.";
+  } else if (total >= 2) {
+    top.className = "final-top medium";
+    msg.innerHTML = "<strong>👍 Bon réveil.</strong> Quelques notions méritent d'être consolidées — pas de souci, on va les remobiliser au fil de cette J3.";
+  } else {
+    top.className = "final-top low";
+    msg.innerHTML = "<strong>📚 Échauffement utile.</strong> N'hésitez pas à revoir les mémos de la J2 quand vous aurez un moment — les notions reviendront tout au long de cette J3.";
+  }
+  
+  setTimeout(() => finalEl.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+}
+
+function resetExo() {
+  Object.keys(state.q1).forEach(k => delete state.q1[k]);
+  Object.keys(state.q2).forEach(k => delete state.q2[k]);
+  state.q3 = null;
+  state.q4 = null;
+  Object.keys(state.validated).forEach(k => delete state.validated[k]);
+  document.getElementById("final").classList.remove("show");
+  document.getElementById("progNum").textContent = "0";
+  document.getElementById("progFill").style.width = "0%";
+  document.querySelectorAll(".q-card").forEach(c => c.classList.remove("locked"));
+  document.querySelectorAll(".q-result").forEach(r => { r.className = "q-result"; r.innerHTML = ""; });
+  document.querySelectorAll(".q-explain").forEach(e => { e.className = "q-explain"; e.innerHTML = ""; });
+  document.querySelectorAll(".vf-feedback").forEach(f => { f.className = "vf-feedback"; f.innerHTML = ""; });
+  document.querySelectorAll(".btn-validate").forEach(b => {
+    b.disabled = true;
+    b.style.opacity = "1";
+    b.innerHTML = `<svg width="13" height="13" viewBox="0 0 14 14" fill="none"><polyline points="2 7 5.5 10.5 12 3.5" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Valider`;
+  });
+  renderQ1();
+  renderQ2();
+  renderQ3();
+  renderQ4();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* INIT */
+renderQ1();
+renderQ2();
+renderQ3();
+renderQ4();
+</script>
+</body>
+</html>
